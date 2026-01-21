@@ -1,0 +1,45 @@
+services:
+  samba-dc:
+    # Nutzt das exportierte/provisionierte Image (z.B. via `docker load` oder lokal via `docker commit`)
+    image: samba-dc:prod
+    container_name: samba-dc
+
+    # Bridge-Mode mit explizitem Port-Mapping (DNS/53 wird absichtlich NICHT gemappt).
+    ports:
+      - "88:88/tcp"
+      - "88:88/udp"
+      - "135:135/tcp"
+      - "137:137/udp"
+      - "138:138/udp"
+      - "139:139/tcp"
+      - "445:445/tcp"
+      - "389:389/tcp"
+      - "389:389/udp"
+      - "636:636/tcp"
+      - "464:464/tcp"
+      - "464:464/udp"
+      - "3268:3268/tcp"
+      - "3269:3269/tcp"
+      - "49152-49250:49152-49250/tcp"
+
+    # Wichtig: Hostname/Domainname sollten zu deinem DNS-Design passen.
+    # Typisch wäre z.B. dc1.pullr.de bei REALM=PULLR.DE
+    hostname: dc1
+    domainname: pullr.de
+
+    # Keine Provisioning-ENV nötig, da das Image bereits provisioniert ist.
+    # (Entrypoint startet direkt Samba, solange /var/lib/samba/private/secrets.ldb existiert.)
+    environment: []
+
+    # Für tar-Export via docker save/commit: am besten KEINE externen Volumes nutzen.
+    # Optional für Persistenz im Dev/PoC:
+    # volumes:
+    #   - samba_etc:/etc/samba
+    #   - samba_var:/var/lib/samba
+
+    restart: unless-stopped
+
+# volumes:
+#   samba_etc:
+#   samba_var:
+
